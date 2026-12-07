@@ -1,0 +1,1 @@
+LIFEVERSE latest update: host-selected 4–16 character room codes; case-insensitive joins; 15 adoptable pets; pet feeding, play, walks, grooming and vet checks; parent and guardian relationships; calling friends; all features stored in the LocalStorage life save.
