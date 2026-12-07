@@ -463,6 +463,9 @@ const SCREEN_PROJECTS=[
  {id:'film-final-whistle',type:'Movie',title:'Final Whistle',genre:'Sports drama',age:18,skill:50,fame:150,pay:110000,reward:65,role:'Lead athlete'},
  {id:'film-second-chance',type:'Movie',title:'Second Chance',genre:'Family drama',age:18,skill:38,fame:75,pay:65000,reward:38,role:'Supporting lead'},
  {id:'film-orbit',type:'Movie',title:'Beyond Orbit',genre:'Science fiction',age:21,skill:70,fame:900,pay:450000,reward:180,role:'Lead role'},
+ {id:'film-global-icon',type:'Movie',title:'The Last Dynasty',genre:'Epic blockbuster',age:21,skill:85,fame:5000,pay:25000000,reward:650,role:'Global lead'},
+ {id:'film-cosmic-frontier',type:'Movie',title:'Cosmic Frontier',genre:'Science-fiction blockbuster',age:21,skill:82,fame:3500,pay:22000000,reward:520,role:'Lead hero'},
+ {id:'film-billion-dollar-heist',type:'Movie',title:'Empire of Fortune',genre:'Action blockbuster',age:25,skill:90,fame:10000,pay:25000000,reward:800,role:'Top-billed star'},
  {id:'tv-northbridge',type:'TV Show',title:'Northbridge High',genre:'Teen drama',age:13,skill:12,fame:0,pay:2200,reward:5,role:'Recurring student'},
  {id:'tv-city-beat',type:'TV Show',title:'City Beat',genre:'Mystery series',age:16,skill:30,fame:20,pay:9500,reward:16,role:'Guest detective'},
  {id:'tv-harbour',type:'TV Show',title:'Harbour Lights',genre:'Family series',age:14,skill:20,fame:0,pay:4800,reward:9,role:'Recurring cast'},
@@ -1195,7 +1198,7 @@ function auditionForScreenProject(id){
  if(state.screenCredits.some(credit=>credit.id===project.id)){notify('You already completed this production.');return;}
  const odds=Math.min(.94,.28+state.actingSkill/145+state.intelligence/520+state.reputation/650+(state.fame/50000));
  if(Math.random()>odds){log(`You auditioned for ${project.title}, but the casting team chose another actor. Keep practising and try again.`);saveSilent();render();notify('Audition unsuccessful. Your next opportunity is waiting.');return;}
- const payment=Math.round(project.pay*3*(.85+state.actingSkill/400+Math.random()*.25));const fameGain=project.reward+Math.round(state.actingSkill/12+Math.random()*7);
+ const payment=Math.min(90000000,Math.round(project.pay*3*(.85+state.actingSkill/400+Math.random()*.25)));const fameGain=project.reward+Math.round(state.actingSkill/12+Math.random()*7);
  state.cash+=payment;addFame(fameGain,`You were cast in ${project.title}`);state.reputation=Math.min(100,state.reputation+2);state.actingSkill=Math.min(100,state.actingSkill+2);
  state.screenCredits.unshift({id:project.id,title:project.title,type:project.type,role:project.role,pay:payment,fame:fameGain,age:state.age});
  log(`You joined the ${project.type.toLowerCase()} ${project.title} as ${project.role}. You earned ${fmt(payment)}.`);saveSilent();render();notify(`You got the role! ${fmt(payment)} paid · Fame +${fameGain}.`);
