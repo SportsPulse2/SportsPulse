@@ -1164,19 +1164,40 @@ const CITY_CRIME_EVENTS=[
  {category:'Court report',title:'A major court case is in the headlines',description:'A serious criminal case is being heard in court. News coverage focuses on the legal process and the importance of a fair hearing.',options:[{label:'Follow the public court update',result:'You learned more about the justice system.',effects:[{type:'intelligence',value:2},{type:'reputation',value:1}]},{label:'Read something else',result:'You decided to focus on other news.',effects:[{type:'happiness',value:1}]}]}
 ];
 function triggerAnnualEvent(){
- if(!state)return;ensureLifeData();
- const isCrime=Math.random()<.12;const template=pick(isCrime?CITY_CRIME_EVENTS:GENERAL_YEAR_EVENTS);
+ if(!state||state.age<8)return;ensureLifeData();
+ // Annual check, but most birthdays have no popup. Events are occasional and unpredictable.
+ if(Math.random()>=.34)return;
+ const isCrime=Math.random()<.08;const template=pick(isCrime?CITY_CRIME_EVENTS:GENERAL_YEAR_EVENTS);
  state.pendingYearEvent={category:template.category,title:template.title,description:template.description,age:state.age,options:template.options.map(option=>({label:option.label,result:option.result,effects:option.effects}))};
  if(isCrime)recordCityNews(template);
  saveSilent();showYearEventPopup();
 }
+function canShowRandomStory(){
+ return !!(state&&state.age>=8&&document.visibilityState!=='hidden'&&$('setup')?.classList.contains('hide')&&!state.pendingYearEvent&&$('yearEventModal')?.classList.contains('hide'));
+}
 function triggerRandomSafetyIncident(){
- if(!state||state.age<5||document.visibilityState==='hidden'||!$('setup').classList.contains('hide')||state.pendingYearEvent||!$('yearEventModal').classList.contains('hide'))return;
+ if(!canShowRandomStory())return;
  if(Math.random()>=.002)return;
  state.pendingYearEvent={category:'Safety',title:'A stranger approaches you',description:'A stranger tries to take you away from a public place. This non-graphic story focuses on staying safe and getting help.',age:state.age,options:[{label:'Go straight to a trusted adult or nearby staff',result:'You reached a trusted adult. They contacted the right people and helped reunite you safely with your family.',effects:[{type:'happiness',value:-2},{type:'reputation',value:1}]},{label:'Follow your safety plan and contact emergency services',result:'You followed your safety plan. Help arrived and you were safely reunited with your family.',effects:[{type:'happiness',value:1},{type:'health',value:1}]}]};
  saveSilent();showYearEventPopup();
 }
-setInterval(triggerRandomSafetyIncident,45000);
+function triggerRandomFanInteraction(){
+ if(!canShowRandomStory()||Number(state.fame||0)<1000)return;
+ const now=Date.now();
+ if(now-Number(state.fanInteractionLastAt||0)<180000)return;
+ if(Math.random()>=.10)return;
+ state.fanInteractionLastAt=now;
+ const fanEvents=[
+  {title:'A fan recognises you in public',description:'Someone recognises your work and politely asks if they can say hello.',options:[{label:'Stop and have a friendly chat',result:'You had a kind conversation. The fan left delighted and your reputation grew.',effects:[{type:'happiness',value:4},{type:'reputation',value:3},{type:'fame',value:5}]},{label:'Politely decline and keep your plans',result:'You thanked them and kept your plans. They understood your need for privacy.',effects:[{type:'happiness',value:1}]}]},
+  {title:'Fans ask for a photo',description:'A small group of fans spots you and asks for a quick photo together.',options:[{label:'Take a group photo',result:'The fans shared a happy memory and your popularity grew a little.',effects:[{type:'happiness',value:5},{type:'reputation',value:2},{type:'fame',value:8}]},{label:'Say you are busy today',result:'You politely excused yourself and continued your day.',effects:[{type:'happiness',value:2}]}]},
+  {title:'A young fan gives you a handmade card',description:'A fan tells you your work inspired them and gives you a thoughtful card.',options:[{label:'Thank them and sign the card',result:'The moment reminded you why you enjoy what you do.',effects:[{type:'happiness',value:7},{type:'reputation',value:3},{type:'fame',value:4}]},{label:'Thank them and move along',result:'You thanked the fan for their kind words.',effects:[{type:'happiness',value:3},{type:'reputation',value:1}]}]},
+  {title:'A crowd gathers after your big achievement',description:'People recognise you after a successful project and ask for autographs.',options:[{label:'Sign a few autographs',result:'You made several fans happy and received positive attention.',effects:[{type:'happiness',value:5},{type:'reputation',value:4},{type:'fame',value:10}]},{label:'Ask your team to help manage the crowd',result:'Your team helped everyone stay comfortable while you kept a little space.',effects:[{type:'health',value:2},{type:'reputation',value:2}]}]}
+ ];
+ const event=pick(fanEvents);
+ state.pendingYearEvent={category:'Fan interaction',title:event.title,description:event.description,age:state.age,options:event.options};
+ saveSilent();showYearEventPopup();
+}
+setInterval(()=>{triggerRandomSafetyIncident();triggerRandomFanInteraction();},45000);
 function showYearEventPopup(){
  if(!state?.pendingYearEvent)return;const event=state.pendingYearEvent;const modal=$('yearEventModal');if(!modal)return;
  $('yearEventTag').textContent=`${String(event.category||'YEARLY EVENT').toUpperCase()} · AGE ${event.age}`;
