@@ -1202,6 +1202,23 @@ function triggerRandomSafetyIncident(){
  state.pendingYearEvent={category:'Safety',title:'A stranger approaches you',description:'A stranger tries to take you away from a public place. This non-graphic story focuses on staying safe and getting help.',age:state.age,options:[{label:'Go straight to a trusted adult or nearby staff',result:'You reached a trusted adult. They contacted the right people and helped reunite you safely with your family.',effects:[{type:'happiness',value:-2},{type:'reputation',value:1}]},{label:'Follow your safety plan and contact emergency services',result:'You followed your safety plan. Help arrived and you were safely reunited with your family.',effects:[{type:'happiness',value:1},{type:'health',value:1}]}]};
  saveSilent();showYearEventPopup();
 }
+function canShowRandomDogIncident(){
+ return !!(state&&document.visibilityState!=='hidden'&&$('setup')?.classList.contains('hide')&&!state.pendingYearEvent&&$('yearEventModal')?.classList.contains('hide'));
+}
+function triggerRandomDogIncident(){
+ if(!canShowRandomDogIncident())return;
+ // A rare, age-independent fictional event. No attack mechanics are described.
+ if(Math.random()>=.0012)return;
+ const fatal=Math.random()<.07;
+ const npc=Math.random()<.35;
+ if(npc){
+  const person=pick(['a neighbour','a local resident','a visitor in the area','a fictional town resident']);
+  state.pendingYearEvent={category:'Community news',title:'Sad local animal-attack news',description:`The community is saddened to hear that ${person} has died following a serious incident involving an aggressive dog. The story is reported respectfully and without graphic detail.`,age:state.age,options:[{label:'Read the community support notice',result:'You read about local support for the affected family and community.',effects:[{type:'happiness',value:-1},{type:'intelligence',value:1}]},{label:'Send condolences',result:'You sent a respectful message of sympathy to the affected family.',effects:[{type:'reputation',value:1},{type:'happiness',value:1}]}]};
+ }else{
+  state.pendingYearEvent={category:'Animal safety',title:'A serious dog incident',description:fatal?'A sudden incident involving an aggressive dog has had a fatal outcome. Emergency services have responded. This event is described without graphic detail.':'You were involved in a serious incident with an aggressive dog. People nearby contacted emergency services, and you received medical care.',age:state.age,options:fatal?[{label:'Continue the family story',result:'Your character passed away following the incident. Your family legacy continues with the next generation.',effects:[{type:'death',value:1}]}]:[{label:'Accept help from emergency responders',result:'You received medical care and recovered. The incident reminded the community to take animal safety seriously.',effects:[{type:'health',value:-12},{type:'happiness',value:-5}]},{label:'Recover with support from family',result:'Your family supported you during recovery and helped you feel safe again.',effects:[{type:'health',value:-8},{type:'happiness',value:2}]}]};
+ }
+ saveSilent();showYearEventPopup();
+}
 function triggerRandomFanInteraction(){
  if(!canShowRandomStory()||Number(state.fame||0)<1000)return;
  const now=Date.now();
@@ -1218,7 +1235,7 @@ function triggerRandomFanInteraction(){
  state.pendingYearEvent={category:'Fan interaction',title:event.title,description:event.description,age:state.age,options:event.options};
  saveSilent();showYearEventPopup();
 }
-setInterval(()=>{triggerRandomSafetyIncident();triggerRandomFanInteraction();},45000);
+setInterval(()=>{triggerRandomSafetyIncident();triggerRandomFanInteraction();triggerRandomDogIncident();},45000);
 function showYearEventPopup(){
  if(!state?.pendingYearEvent)return;const event=state.pendingYearEvent;const modal=$('yearEventModal');if(!modal)return;
  $('yearEventTag').textContent=`${String(event.category||'YEARLY EVENT').toUpperCase()} · AGE ${event.age}`;
@@ -1229,6 +1246,7 @@ function showYearEventPopup(){
 function resolveYearEvent(index){
  if(!state?.pendingYearEvent)return;const event=state.pendingYearEvent;const option=event.options?.[Number(index)];if(!option)return;
  for(const effect of option.effects||[]){const key=effect.type,value=Number(effect.value)||0;
+  if(key==='death'){log(`${state.name} passed away following a serious animal incident. The family legacy continues.`);state.pendingYearEvent=null;$('yearEventModal').classList.add('hide');continueAsHeir();return;}
   if(['cash','health','happiness','fitness','intelligence','reputation','actingSkill','singingSkill'].includes(key)){const max=key==='cash'?1000000000000:100;state[key]=Math.max(0,Math.min(max,(Number(state[key])||0)+value));}
   else if(key==='fame')state.fame=Math.max(0,Math.min(1000000,(Number(state.fame)||0)+value));
   else if(key==='friendship'){if(!state.friends.length)addLifeFriend(true);const target=state.friends[0];if(target)target.closeness=Math.max(0,Math.min(100,(Number(target.closeness)||0)+value));}
