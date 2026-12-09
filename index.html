@@ -807,6 +807,8 @@ function ensureLifeData(){
  state.parents=state.parents.map((p,i)=>({...p,id:p.id||`parent-${i}`,role:p.role||'Parent',closeness:Math.max(0,Math.min(100,Number(p.closeness)||60)),alive:p.alive!==false,allowanceLastAge:Number.isFinite(Number(p.allowanceLastAge))?Number(p.allowanceLastAge):-1}));
  state.pets=Array.isArray(state.pets)?state.pets:[];
  state.pets=state.pets.map((pet,i)=>({...pet,id:pet.id||`pet-${i}`,happiness:Math.max(0,Math.min(100,Number(pet.happiness)||70)),health:Math.max(0,Math.min(100,Number(pet.health)||90)),bond:Math.max(0,Math.min(100,Number(pet.bond)||10)),age:Math.max(0,Number(pet.age)||0)}));
+ // Safety rule: no character under age five can own a pet. This also repairs old saves.
+ if(Number(state.age)<5)state.pets=[];
  state.screenCredits=Array.isArray(state.screenCredits)?state.screenCredits:[];
  state.cityNews=Array.isArray(state.cityNews)?state.cityNews:[];
  state.onlinePurchases=Array.isArray(state.onlinePurchases)?state.onlinePurchases:[];
@@ -1056,7 +1058,7 @@ function bindContent(){
  const musicIndependent=$('musicIndependentBtn');if(musicIndependent)musicIndependent.addEventListener('click',startIndependentMusic);
  const musicRelease=$('musicReleaseBtn');if(musicRelease)musicRelease.addEventListener('click',releaseMusicTrack);
  $('content').querySelectorAll('[data-music-label]').forEach(b=>b.addEventListener('click',()=>signMusicLabel(b.dataset.musicLabel)));
- $('content').querySelectorAll('[data-pet-buy]').forEach(b=>b.addEventListener('click',()=>buyPet(b.dataset.petBuy)));
+ $('content').querySelectorAll('[data-pet-buy]').forEach(b=>b.addEventListener('click',()=>{if(!state||Number(state.age)<5){notify('Pet adoption unlocks at age 5.');return;}buyPet(b.dataset.petBuy);}));
  $('content').querySelectorAll('[data-pet-action]').forEach(b=>b.addEventListener('click',()=>careForPet(b.dataset.petId,b.dataset.petAction)));
  const meetFriend=$('meetFriendBtn');if(meetFriend)meetFriend.addEventListener('click',()=>addLifeFriend(false));
  $('content').querySelectorAll('[data-life]').forEach(b=>b.addEventListener('click',()=>lifeAction(b.dataset.life)));
@@ -1354,7 +1356,7 @@ function releaseMusicTrack(){
 }
 
 function buyPet(id){
- if(!state)return;ensureLifeData();const item=PET_CATALOG.find(p=>p.id===id);if(!item)return;
+ if(!state)return;ensureLifeData();if(Number(state.age)<5){notify('You can start asking for a pet at age 5.');return;}const item=PET_CATALOG.find(p=>p.id===id);if(!item)return;
  if(state.pets.length>=12){notify('You can care for up to 12 pets in this life.');return;}
  if(state.age<18){
   if(state.age<5){notify('You can start asking your parents for a pet at age 5.');return;}
